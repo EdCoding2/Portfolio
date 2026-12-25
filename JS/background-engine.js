@@ -66,27 +66,35 @@ const BackgroundEngine = (() => {
   }
 
   function switchRegionTheme(region, name) {
-    const variant = themes[name] && themes[name][region.variant];
-    if (!variant) {
-      console.warn(`BackgroundEngine: theme "${name}" has no "${region.variant}" variant`);
-      return;
-    }
-    if (region.stateNames[region.activeIndex] === name) return;
+    const variant = themes[name]?.[region.variant];
+    const nextName = variant ? name : null; // null = no animation
+    if (region.stateNames[region.activeIndex] === nextName) return;
 
-    const nextIndex = 1 - region.activeIndex;
-    region.stateNames[nextIndex] = name;
-    region.states[nextIndex] = variant.init(region.width, region.height);
+    const prevIndex = region.activeIndex;
+    const nextIndex = 1 - prevIndex;
+    const ctx = region.ctxs[nextIndex];
+
+    clearTimeout(region.stopTimer);
+    ctx.clearRect(0, 0, region.width, region.height);
+    region.stateNames[nextIndex] = nextName;
+    region.states[nextIndex] = variant ? variant.init(region.width, region.height) : null;
+
+    // draw a first frame (also covers users with reduced motion)
+    if (variant) variant.draw(ctx, region.states[nextIndex], region.width, region.height, 0);
 
     region.canvases[nextIndex].classList.add('active');
-    region.canvases[region.activeIndex].classList.remove('active');
+    region.canvases[prevIndex].classList.remove('active');
     region.activeIndex = nextIndex;
+
+    // stop the old animation once the 1.2s CSS fade is over
+    region.stopTimer = setTimeout(() => {
+      region.stateNames[prevIndex] = null;
+      region.states[prevIndex] = null;
+      region.ctxs[prevIndex].clearRect(0, 0, region.width, region.height);
+    }, 1200);
   }
 
   function switchTheme(name) {
-    if (!themes[name]) {
-      console.warn(`BackgroundEngine: unknown theme "${name}"`);
-      return;
-    }
     currentThemeName = name;
     regions.forEach((region) => switchRegionTheme(region, name));
   }
@@ -170,6 +178,7 @@ const BackgroundEngine = (() => {
     if (reduceMotion) {
       regions.forEach((region) => {
         const name = region.stateNames[region.activeIndex];
+        if (!name) return;
         const variant = themes[name][region.variant];
         variant.draw(
           region.ctxs[region.activeIndex],

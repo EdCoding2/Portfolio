@@ -1,38 +1,3 @@
-// // Project section
-// const titles = document.querySelectorAll(".project-title");
-
-// titles.forEach(title => {
-
-//     title.addEventListener("click", () => {
-
-//         const card = title.parentElement;
-
-//         card.classList.toggle("active");
-
-//     });
-
-// });
-
-// // Themes section
-
-// const themesLink = document.getElementById("themes-link");
-// const themesMenu = document.getElementById("themes-menu");
-// const closeButton = document.getElementById("close-themes-menu");
-
-// themesLink.addEventListener("click", e => {
-
-//     e.preventDefault();
-
-//     themesMenu.classList.add("open");
-
-// });
-
-// closeButton.addEventListener("click", () => {
-
-//     themesMenu.classList.remove("open");
-
-// });
-
 // ===== THEME SYSTEM =====
 
 BackgroundEngine.setup([

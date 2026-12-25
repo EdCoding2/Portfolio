@@ -282,6 +282,35 @@ body {
 }
 
 /* ==========================
+   Section borders
+========================== */
+
+.section:not(:last-of-type),
+.hero {
+    position: relative;
+}
+
+.section:not(:last-of-type)::after,
+.hero::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60%;
+    max-width: 500px;
+    height: 1px;
+    background: linear-gradient(90deg,
+        transparent,
+        var(--accent-1),
+        var(--accent-2),
+        var(--accent-3),
+        transparent
+    );
+    opacity: 0.5;
+}
+
+/* ==========================
    Navigation
 ========================== */
 
